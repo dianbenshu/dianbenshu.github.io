@@ -4,7 +4,7 @@
 import json, re, sys, pathlib
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 OUT = ROOT / 'data/books.js'
-READY = '认知觉醒 福格行为模型 深度工作 麦肯锡思考工具 纳瓦尔宝典 掌控习惯 卡片笔记写作法 被讨厌的勇气 沉思录 生命之书 人类简史 历史的教训 悉达多'.split()
+READY = '非暴力沟通 自我关怀的力量 认知觉醒 福格行为模型 深度工作 麦肯锡思考工具 纳瓦尔宝典 掌控习惯 卡片笔记写作法 被讨厌的勇气 沉思录 生命之书 人类简史 历史的教训 悉达多'.split()
 
 # 不在书架上、但对话里提到过的书： 书名, 作者, 分类, 是否已备好
 EXTRA = [
