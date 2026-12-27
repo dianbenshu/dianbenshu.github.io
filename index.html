@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>点书：你点一本，我来讲</title>
+<meta name="description" content="从书单里选想听的书，或者写下书单外的书。我读完来讲，讲好的发在视频号。">
+<meta property="og:title" content="点书：你点一本，我来讲">
+<meta property="og:description" content="从书单里选想听的书，或者写下书单外的书。">
+<meta name="theme-color" content="#121212">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%231ed760'/%3E%3Cpath d='M9 7h12a2 2 0 0 1 2 2v16H11a2 2 0 0 1-2-2zm2.500 13.500V22.500h9v-2z'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<a class="skip" href="#main">跳到书单</a>
+<header class="bar" id="bar">
+  <a class="brand" href="#/"><svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#1ed760"/><path d="M9 7h12a2 2 0 0 1 2 2v16H11a2 2 0 0 1-2-2zm2.500 13.500V22.500h9v-2z" fill="#121212"/></svg>点书</a>
+  <label class="search small"><span class="vh">搜书名或作者</span><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.500" cy="10.500" r="6.500"/><path d="m15.500 15.500 5 5"/></svg><input class="q" type="search" placeholder="搜书名或作者" autocomplete="off" enterkeyhint="search"></label>
+  <button class="pill white open" type="button">点单<span class="n" hidden></span></button>
+</header>
+
+<main id="main">
+  <div id="home">
+    <section class="hero">
+      <div class="wall" id="wall" aria-hidden="true"></div>
+      <div class="herotext">
+        <h1>今天想听哪本书？</h1>
+        <p>你点一本，我读完讲给你听。讲好的发在<span class="ch">视频号</span>。</p>
+        <label class="search big"><span class="vh">搜书名或作者</span><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.500" cy="10.500" r="6.500"/><path d="m15.500 15.500 5 5"/></svg><input class="q" type="search" placeholder="搜书名或作者，没有的也可以点" autocomplete="off" enterkeyhint="search"></label>
+        <div class="hot" id="hot"></div>
+      </div>
+    </section>
+    <section class="shelf" id="s-ready"></section>
+    <section class="shelf"><div class="shead"><h2>按分类找</h2></div><div class="tiles" id="tiles"></div></section>
+    <div id="shelves"></div>
+    <section class="other"><div><h2>书单里没有你想听的？</h2><p>写下书名就行。</p></div><button class="pill green open" data-focus="other" type="button">写下书名</button></section>
+  </div>
+  <div id="browse" hidden>
+    <div class="bhead"><h1 id="btitle" tabindex="-1"></h1><p id="bcount" aria-live="polite"></p></div>
+    <nav class="chips" id="chips" aria-label="分类"></nav>
+    <div class="grid" id="grid"></div>
+    <div class="empty" id="empty" hidden><p></p><button class="pill green" type="button"></button></div>
+    <button class="pill ghost" id="more" type="button" hidden></button>
+  </div>
+</main>
+<footer><p>书单来自我的书架，和平时提到的书。封面是这个网站自己画的，不是原书封面。</p></footer>
+
+<div class="tray" id="tray" hidden><div class="thumbs" id="thumbs" aria-hidden="true"></div><p id="tray-t" aria-live="polite"></p><button class="pill green open" type="button">提交</button></div>
+
+<dialog id="sheet" aria-labelledby="sh">
+  <div class="shtop"><h2 id="sh">我的点单</h2><button class="x" id="close" type="button" aria-label="关闭"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button></div>
+  <form id="form" novalidate>
+    <ul id="picked"></ul>
+    <p id="nopick">还没有选书。可以在书单里选，也可以直接写在下面。</p>
+    <div class="f"><label for="other">书单外的书</label><input id="other" maxlength="200" autocomplete="off" placeholder="写书名，知道作者也写上"></div>
+    <div class="f"><label for="why">想听什么<i>可以不填</i></label><textarea id="why" rows="3" maxlength="1000" placeholder="比如哪一段没看懂，或者你正遇到什么事"></textarea></div>
+    <div class="two">
+      <div class="f"><label for="name">怎么称呼你<i>可以不填</i></label><input id="name" maxlength="40" autocomplete="nickname"></div>
+      <div class="f"><label for="contact">邮箱或微信号<i>可以不填</i></label><input id="contact" maxlength="100" autocomplete="off" placeholder="讲好以后告诉你"></div>
+    </div>
+    <div class="hp" aria-hidden="true"><label>不要填<input id="_honey" tabindex="-1" autocomplete="off"></label></div>
+    <p id="msg" class="msg" role="alert" hidden></p>
+    <button id="send" class="pill green wide" type="submit">提交</button>
+    <button id="copy" class="pill ghost wide" type="button" hidden>复制我写的内容</button>
+    <p class="note">内容会通过邮件寄给我，不会公开。寄信由第三方服务 FormSubmit 完成。</p>
+  </form>
+  <div id="done" hidden><div class="tick"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.500 4.500 4.500L19 7.500"/></svg></div><h3 tabindex="-1">收到了，谢谢你</h3><p id="done-t"></p><button id="again" class="pill white" type="button">继续逛书单</button></div>
+</dialog>
+<noscript><p style="padding:24px">这个网页需要打开 JavaScript 才能看书单。</p></noscript>
+<script src="config.js"></script>
+<script src="data/books.js"></script>
+<script src="cover.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
