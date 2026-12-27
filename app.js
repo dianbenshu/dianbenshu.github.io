@@ -1,9 +1,7 @@
 (function () {
   'use strict';
-  var BOOKS = window.BOOKS, SITE = window.SITE || {}, PAGE = 48, READY = '讲稿已备好';
+  var BOOKS = window.BOOKS, SITE = window.SITE || {}, PAGE = 40, READY = '讲稿已备好', DONE = '讲过的书';
   var $ = function (id) { return document.getElementById(id); }, all = function (s) { return Array.prototype.slice.call(document.querySelectorAll(s)); };
-  // 分类块的颜色，和 Spotify 的分类页一样用实色块
-  var TILE = ['#1e3264','#e8115b','#148a08','#8d67ab','#ba5d07','#503750','#0d73ec','#a56752','#477d95','#dc148c','#777777','#e13300','#006450','#7358ff','#8c1932','#509bf5','#e91429','#056952','#27856a','#af2896','#535353'];
   var byKey = {}, cats = [], count = {}, query = '', shown = PAGE, homeY = 0;
   BOOKS.forEach(function (b, i) {
     b.a = b.a || ''; b.i = i; b.key = b.t + '|' + b.a; byKey[b.key] = b;
@@ -22,60 +20,58 @@
   function link(c) { return '#/' + encodeURIComponent(c); }
   function place() { return SITE.channel ? '视频号“' + SITE.channel + '”' : '视频号'; }
 
-  function card(b) {
-    var c = el('div', 'card'), btn = el('button'), art = el('div', 'art'), add = el('span', 'add');
-    btn.type = 'button'; btn.dataset.i = b.i; btn.setAttribute('aria-pressed', picked.indexOf(b.key) > -1); btn.setAttribute('aria-label', '想听《' + b.t + '》' + (b.a ? '，' + b.a : ''));
-    add.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path class="p" d="M12 5v14M5 12h14"/><path class="v" d="m5 12.500 4.500 4.500L19 7.500"/></svg>';
-    art.appendChild(makeCover(b)); art.appendChild(add); btn.appendChild(art); btn.appendChild(el('h3', '', b.t)); btn.title = b.t + (b.sub ? '：' + b.sub : '');
-    btn.appendChild(el('p', '', b.a || b.sub || ''));
-    if (b.state === 'ready') btn.appendChild(el('p', 'tag', READY)); if (b.state === 'done') btn.appendChild(el('p', 'tag', '讲过了'));
-    c.appendChild(btn);
-    if (/^https?:/.test(b.video || '')) { var a = el('a', 'listen', '去听'); a.href = b.video; a.target = '_blank'; a.rel = 'noopener'; c.appendChild(a); }
-    return c;
+  // 没有书封版权，用素色封面：书名加作者，底色只有几种很浅的
+  var PAPER = ['#fdfdfc', '#f8f4ea', '#eff3f1', '#eef2f7', '#f7f0ee'];
+  function cover(b) {
+    var h = 0, c = el('span', 'cover'), n = Array.from(b.t).length; for (var i = 0; i < b.t.length; i++) h = (h * 31 + b.t.charCodeAt(i)) >>> 0;
+    c.style.background = PAPER[h % PAPER.length]; c.setAttribute('aria-hidden', 'true');
+    c.appendChild(el('b', n <= 3 ? 'k' : n === 4 ? 'l' : n <= 8 ? 'm' : '', n > 15 ? b.t.slice(0, 14) + '…' : b.t)); c.appendChild(el('i', '', b.a.split(' ')[0].split('·').pop().slice(0, 6))); return c;
   }
-  function shelf(sec, title, list, more, note) {
-    var h = el('div', 'shead'), r = el('div', 'row'); h.appendChild(el('h2', '', title));
-    if (more) { var a = el('a', '', '全部 ' + more[1] + ' 本'); a.href = link(more[0]); h.appendChild(a); } else if (note) h.appendChild(el('p', '', note));
-    list.forEach(function (b) { r.appendChild(card(b)); }); sec.appendChild(h); sec.appendChild(r); return sec;
+  function row(b) {
+    var li = el('li', 'book'), m = el('div', 'meta'), w = el('button', 'want'), t = el('h3', '', b.t);
+    if (b.sub) t.title = b.t + '：' + b.sub;
+    m.appendChild(t); m.appendChild(el('p', '', b.a || b.sub || ''));
+    if (b.state === 'ready') m.appendChild(el('p', 'st', READY));
+    if (b.state === 'done') { var d = el('p', 'st', '讲过了'); if (/^https?:/.test(b.video || '')) { d.textContent = ''; var a = el('a', '', '讲过了，去听'); a.href = b.video; a.target = '_blank'; a.rel = 'noopener'; d.appendChild(a); } m.appendChild(d); }
+    w.type = 'button'; w.dataset.i = b.i; w.setAttribute('aria-label', '想听《' + b.t + '》'); mark(w, b);
+    li.appendChild(cover(b)); li.appendChild(m); li.appendChild(w); return li;
+  }
+  function mark(w, b) { var y = picked.indexOf(b.key) > -1; w.setAttribute('aria-pressed', y); w.textContent = y ? '已选' : '想听'; }
+  function section(title, list, all) {
+    var s = el('section', 'sec'), c = el('div', 'card'), u = el('ul', 'two'), a = el('a', 'more'); s.appendChild(el('h2', '', title));
+    list.forEach(function (b) { u.appendChild(row(b)); }); c.appendChild(u); a.href = link(all[0]); a.textContent = '查看全部 ' + all[1] + ' 本'; c.appendChild(a); s.appendChild(c); $('sections').appendChild(s);
   }
 
   // 首页
   (function () {
-    var w = [], step = 7; for (var i = 0, j = 0; i < 50; i++, j = (j + step * 9) % BOOKS.length) w.push(BOOKS[j]);
-    w.forEach(function (b) { $('wall').appendChild(makeCover(b)); });
-    ['被讨厌的勇气', '纳瓦尔宝典', '三体', '塔勒布', '东野圭吾'].forEach(function (t) { if (!find(t, '').length) return; var b = el('button', '', t); b.type = 'button'; b.dataset.q = t; $('hot').appendChild(b); });
-    if (done.length) { var s = el('section', 'shelf'); shelf(s, '已经讲过的', done, null, '可以直接去听'); $('s-ready').parentNode.insertBefore(s, $('s-ready')); }
-    if (ready.length) shelf($('s-ready'), '讲稿备好了，可以先讲', ready.slice(0, 14), [READY, ready.length]); else $('s-ready').hidden = true;
-    cats.forEach(function (c, i) {
-      var a = el('a', 'tile', c), first = BOOKS.filter(function (b) { return b.c === c; }); a.href = link(c); a.style.background = TILE[i % TILE.length];
-      a.appendChild(el('small', '', count[c] + ' 本')); a.appendChild(makeCover(first[Math.min(3, first.length - 1)])); $('tiles').appendChild(a);
-    });
-    ['习惯和时间', '心理学', '小说', '人物传记', '财富和商业', '治愈漫画'].forEach(function (c) {
-      if (count[c]) $('shelves').appendChild(shelf(el('section', 'shelf'), c, BOOKS.filter(function (b) { return b.c === c; }).slice(0, 14), [c, count[c]]));
-    });
-    [['全部'], [READY]].concat(cats.map(function (c) { return [c]; })).forEach(function (c) { if (c[0] === READY && !ready.length) return; var a = el('a', '', c[0]); a.href = link(c[0]); $('chips').appendChild(a); });
+    if (done.length) section('讲过的书', done.slice(0, 6), [DONE, done.length]);
+    if (ready.length) section(READY, ready.slice(0, 6), [READY, ready.length]);
+    var s = el('section', 'sec'), c = el('div', 'card catcard'); s.appendChild(el('h2', '', '分类')); cats.forEach(function (k) { var a = el('a', '', k); a.href = link(k); c.appendChild(a); }); s.appendChild(c); $('sections').appendChild(s);
+    ['心理学', '小说', '财富和商业'].forEach(function (k) { if (count[k]) section(k, BOOKS.filter(function (b) { return b.c === k; }).slice(0, 6), [k, count[k]]); });
+    var o = el('section', 'card nolist'), w = el('button', 'btn open', '写书名'); o.appendChild(el('p', '', '书单里没有想听的书？')); w.type = 'button'; w.dataset.focus = 'other'; o.appendChild(w); $('sections').appendChild(o);
+    ['全部'].concat(done.length ? [DONE] : [], ready.length ? [READY] : [], cats).forEach(function (k) { var a = el('a', '', k); a.href = link(k); $('cats').appendChild(a); });
   })();
 
-  function find(q, c) { q = plain(q); return (c === READY ? ready : BOOKS).filter(function (b) { return (!c || c === '全部' || c === READY || b.c === c) && (!q || b.s.indexOf(q) > -1); }); }
+  function find(q, c) { q = plain(q); return (c === READY ? ready : c === DONE ? done : BOOKS).filter(function (b) { return (!c || c === '全部' || c === READY || c === DONE || b.c === c) && (!q || b.s.indexOf(q) > -1); }); }
 
   // 换页：#/ 是首页，#/分类名 是分类，搜索时在当前网址上显示结果
   var here = null;
   function route() {
     var h = ''; try { h = decodeURIComponent(location.hash.replace(/^#\/?/, '')); } catch (e) {}
-    var c = h === '全部' || h === READY || count[h] ? h : '';
+    var c = h === '全部' || (h === READY && ready.length) || (h === DONE && done.length) || count[h] ? h : '';
     if (here === '' && !query) homeY = scrollY;
     var changed = here !== null; here = c; query = ''; all('.q').forEach(function (i) { i.value = ''; }); shown = PAGE; show();
     if (changed) scrollTo(0, c ? 0 : homeY);
   }
   function show() {
     var on = !!(here || query); $('home').hidden = on; $('browse').hidden = !on; bar(); if (!on) return;
-    var r = find(query, query ? '' : here), g = $('grid'); g.textContent = ''; r.slice(0, shown).forEach(function (b) { g.appendChild(card(b)); });
+    var r = find(query, query ? '' : here), g = $('grid'); g.textContent = ''; r.slice(0, shown).forEach(function (b) { g.appendChild(row(b)); });
     $('btitle').textContent = query ? '“' + query + '”' : here; $('bcount').textContent = r.length + ' 本';
-    all('#chips a').forEach(function (a) { var y = !query && a.textContent === here; if (y) { a.setAttribute('aria-current', 'page'); a.parentNode.scrollLeft = a.offsetLeft - 80; } else a.removeAttribute('aria-current'); });
+    all('#cats a').forEach(function (a) { var y = !query && a.textContent === here; if (y) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
     $('more').hidden = r.length <= shown; $('more').textContent = '再看 ' + Math.min(PAGE, r.length - shown) + ' 本';
     $('empty').hidden = !!r.length; if (!r.length) { $('empty').firstChild.textContent = '书单里还没有“' + query + '”'; $('empty').lastChild.textContent = '点这本书'; }
   }
-  function bar() { $('bar').classList.toggle('solid', !!(here || query) || scrollY > 360); }
+  function bar() { $('bar').classList.toggle('solid', !!(here || query) || scrollY > 150); }
   addEventListener('hashchange', route); addEventListener('scroll', bar, { passive: true });
   all('.q').forEach(function (i) {
     i.addEventListener('input', function () {
@@ -90,14 +86,13 @@
   // 选书
   function toggle(k) { var n = picked.indexOf(k); if (n > -1) picked.splice(n, 1); else picked.push(k); save(); sync(); }
   function sync() {
-    all('[data-i]').forEach(function (n) { n.setAttribute('aria-pressed', picked.indexOf(BOOKS[n.dataset.i].key) > -1); });
-    var n = picked.length; $('tray').hidden = !n; $('tray-t').textContent = '选了 ' + n + ' 本'; all('.n').forEach(function (x) { x.hidden = !n; x.textContent = n; });
-    $('thumbs').textContent = ''; picked.slice(-3).forEach(function (k) { $('thumbs').appendChild(makeCover(byKey[k])); });
+    all('[data-i]').forEach(function (n) { mark(n, BOOKS[n.dataset.i]); });
+    var n = picked.length; $('tray').hidden = !n; $('tray-t').textContent = '已选 ' + n + ' 本'; all('.n').forEach(function (x) { x.hidden = !n; x.textContent = n; });
     var u = $('picked'); u.textContent = ''; u.hidden = !n; $('nopick').hidden = !!n;
     picked.forEach(function (k) {
       var b = byKey[k], li = el('li'), d = el('div'), x = el('button', 'x'); d.appendChild(el('h3', '', b.t)); if (b.a) d.appendChild(el('p', '', b.a));
       x.type = 'button'; x.dataset.x = k; x.setAttribute('aria-label', '去掉《' + b.t + '》'); x.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7 7 10 10M17 7 7 17"/></svg>';
-      li.appendChild(makeCover(b)); li.appendChild(d); li.appendChild(x); u.appendChild(li);
+      li.appendChild(cover(b)); li.appendChild(d); li.appendChild(x); u.appendChild(li);
     });
   }
   function open(id) {
@@ -112,10 +107,9 @@
     var t = e.target, n;
     if ((n = t.closest('[data-i]'))) toggle(BOOKS[n.dataset.i].key);
     else if ((n = t.closest('[data-x]'))) toggle(n.dataset.x);
-    else if ((n = t.closest('[data-q]'))) { var q = document.querySelector('.small .q'); q.value = n.dataset.q; q.dispatchEvent(new Event('input')); }
     else if ((n = t.closest('.open'))) open(n.dataset.focus);
     else if ((n = t.closest('.brand')) && !here) { query = ''; all('.q').forEach(function (i) { i.value = ''; }); show(); scrollTo(0, 0); }
-    else if ((n = t.closest('#chips a')) && query && n.hash === link(here)) route();
+    else if ((n = t.closest('#cats a')) && query && n.hash === link(here)) route();
   });
   $('more').addEventListener('click', function () { shown += PAGE; show(); });
   $('empty').lastChild.addEventListener('click', function () { var o = $('other'), v = '《' + query.replace(/[《》]/g, '') + '》'; if (o.value.indexOf(v) < 0) o.value = (o.value ? o.value + '、' : '') + v; open('other'); });
@@ -151,6 +145,5 @@
     var old = function () { var a = el('textarea'); a.value = t; $('sheet').appendChild(a); a.select(); var y = document.execCommand('copy'); a.remove(); if (y) ok(); };
     if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(ok, old); else old();
   });
-  document.querySelector('.ch').textContent = place();
   route(); sync();
 })();

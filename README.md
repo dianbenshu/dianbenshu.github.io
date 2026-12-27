@@ -18,4 +18,4 @@ python3 tools/dev.py
 用 FormSubmit（formsubmit.co），不用注册。第一次提交后，收信的邮箱会收到一封确认信，点了确认才开始收信；信里还会给一串字母数字。把那串字写进 `config.js` 的 `endpoint`，网页上就看不到邮箱地址。FormSubmit 说提交的内容会保存 30 天。
 
 ## 文件
-`index.html` 页面，`style.css` 样式，`app.js` 选书、搜索、提交，`cover.js` 画封面，`tools/make_books.py` 从书架清单生成书单（大改时才用）。
+`index.html` 页面，`style.css` 样式，`app.js` 选书、搜索、提交、素色封面，`tools/make_books.py` 从书架清单生成书单（大改时才用）。
