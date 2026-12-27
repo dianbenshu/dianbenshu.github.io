@@ -1,10 +1,10 @@
 (function () {
   'use strict';
-  var BOOKS = window.BOOKS, SITE = window.SITE || {}, PAGE = 40, READY = '讲稿已备好', DONE = '讲过的书';
+  var BOOKS = window.BOOKS, SITE = window.SITE || {}, PAGE = 40, READY = '讲稿已备好', DONE = '讲过的书', HOT = '大家点的书';
   var $ = function (id) { return document.getElementById(id); }, all = function (s) { return Array.prototype.slice.call(document.querySelectorAll(s)); };
-  var byKey = {}, cats = [], count = {}, query = '', shown = PAGE, homeY = 0;
+  var byKey = Object.create(null), cats = [], count = Object.create(null), votes = SITE.count && window.COUNTS && COUNTS.books || {}, query = '', shown = PAGE, homeY = 0;
   BOOKS.forEach(function (b, i) {
-    b.a = b.a || ''; b.i = i; b.key = b.t + '|' + b.a; byKey[b.key] = b;
+    b.a = b.a || ''; b.i = i; b.key = b.t + '|' + b.a + '|' + (b.sub || ''); byKey[b.key] = b; b.id = bid(b.key); b.n = (Math.floor(+votes[b.id]) || 0) + (+b.asked || 0);
     b.s = plain(b.t + (b.sub || '') + b.a); if (!count[b.c]) { count[b.c] = 0; cats.push(b.c); } count[b.c]++;
   });
   var picked = load().filter(function (k) { return byKey[k]; });
@@ -13,6 +13,18 @@
     .sort(function (x, y) { return x[0] - y[0] || x[1].i - y[1].i; }).map(function (r) { return r[1]; });
   var done = BOOKS.filter(function (b) { return b.state === 'done'; });
 
+  // 有人点过的书，点的人多的在前；asked 是在网站以外点的人数，加在一起算
+  var hot = BOOKS.filter(function (b) { return b.n > 0; }).sort(function (x, y) { return y.n - x.n || x.i - y.i; });
+
+  function bid(k) { var h = 0; for (var i = 0; i < k.length; i++) h = (h * 31 + k.charCodeAt(i)) >>> 0; return 'b' + ('0000000' + h.toString(16)).slice(-8); }
+  // 寄出后给每本书加一。同一台设备同一本只算一次；只记书的编号，不记是谁
+  function tally(keys) {
+    if (!SITE.count) return; var old = []; try { old = JSON.parse(localStorage.getItem('counted')) || []; } catch (e) {}
+    var ids = keys.map(function (k) { return byKey[k].id; }).filter(function (i) { return old.indexOf(i) < 0; }).slice(0, 25); if (!ids.length) return;
+    try { localStorage.setItem('counted', JSON.stringify(old.concat(ids))); } catch (e) {}
+    var hit = function (i) { return fetch(SITE.count + i, { keepalive: true, credentials: 'omit' }).catch(function () {}); };
+    Promise.all(ids.map(hit)).then(function () { hit('all'); });
+  }
   function plain(s) { return s.toLowerCase().replace(/[\s·•,，:：《》]/g, ''); }
   function load() { try { return JSON.parse(localStorage.getItem('picked')) || []; } catch (e) { return []; } }
   function save() { try { localStorage.setItem('picked', JSON.stringify(picked)); } catch (e) {} }
@@ -35,8 +47,9 @@
     var li = el('li', 'book'), m = el('div', 'meta'), w = el('button', 'want'), t = el('h3', '', b.t);
     if (b.sub) t.title = b.t + '：' + b.sub;
     m.appendChild(t); m.appendChild(el('p', '', b.a || b.sub || ''));
+    if (b.n) m.appendChild(el('p', 'cn', b.n + ' 人想听'));
     if (b.state === 'ready') m.appendChild(el('p', 'st', READY));
-    if (b.state === 'done') { var d = el('p', 'st', '讲过了'); if (/^https?:/.test(b.video || '')) { d.textContent = ''; var a = el('a', '', '讲过了，去听'); a.href = b.video; a.target = '_blank'; a.rel = 'noopener'; d.appendChild(a); } m.appendChild(d); }
+    if (b.state === 'done') { var d = el('p', 'st', '讲过了'); if (/^https:\/\//.test(b.video || '')) { d.textContent = ''; var a = el('a', '', '讲过了，去听'); a.href = b.video; a.target = '_blank'; a.rel = 'noopener'; d.appendChild(a); } m.appendChild(d); }
     w.type = 'button'; w.dataset.i = b.i; w.setAttribute('aria-label', '想听《' + b.t + '》'); mark(w, b);
     li.appendChild(cover(b)); li.appendChild(m); li.appendChild(w); return li;
   }
@@ -48,21 +61,22 @@
 
   // 首页
   (function () {
+    if (hot.length) section(HOT, hot.slice(0, 6), [HOT, hot.length]);
     if (done.length) section('讲过的书', done.slice(0, 6), [DONE, done.length]);
     if (ready.length) section(READY, ready.slice(0, 6), [READY, ready.length]);
     var s = el('section', 'sec'), c = el('div', 'card catcard'); s.appendChild(el('h2', '', '分类')); cats.forEach(function (k) { var a = el('a', '', k); a.href = link(k); c.appendChild(a); }); s.appendChild(c); $('sections').appendChild(s);
     ['心理学', '小说', '财富和商业'].forEach(function (k) { if (count[k]) section(k, BOOKS.filter(function (b) { return b.c === k; }).slice(0, 6), [k, count[k]]); });
     var o = el('section', 'card nolist'), w = el('button', 'btn open', '写书名'); o.appendChild(el('p', '', '书单里没有想听的书？')); w.type = 'button'; w.dataset.focus = 'other'; o.appendChild(w); $('sections').appendChild(o);
-    ['全部'].concat(done.length ? [DONE] : [], ready.length ? [READY] : [], cats).forEach(function (k) { var a = el('a', '', k); a.href = link(k); $('cats').appendChild(a); });
+    ['全部'].concat(hot.length ? [HOT] : [], done.length ? [DONE] : [], ready.length ? [READY] : [], cats).forEach(function (k) { var a = el('a', '', k); a.href = link(k); $('cats').appendChild(a); });
   })();
 
-  function find(q, c) { q = plain(q); return (c === READY ? ready : c === DONE ? done : BOOKS).filter(function (b) { return (!c || c === '全部' || c === READY || c === DONE || b.c === c) && (!q || b.s.indexOf(q) > -1); }); }
+  function find(q, c) { q = plain(q); return (c === HOT ? hot : c === READY ? ready : c === DONE ? done : BOOKS).filter(function (b) { return (!c || c === '全部' || c === HOT || c === READY || c === DONE || b.c === c) && (!q || b.s.indexOf(q) > -1); }); }
 
   // 换页：#/ 是首页，#/分类名 是分类，搜索时在当前网址上显示结果
   var here = null;
   function route() {
     var h = ''; try { h = decodeURIComponent(location.hash.replace(/^#\/?/, '')); } catch (e) {}
-    var c = h === '全部' || (h === READY && ready.length) || (h === DONE && done.length) || count[h] ? h : '';
+    var c = h === '全部' || (h === HOT && hot.length) || (h === READY && ready.length) || (h === DONE && done.length) || count[h] ? h : '';
     if (here === '' && !query) homeY = scrollY;
     var changed = here !== null; here = c; query = ''; all('.q').forEach(function (i) { i.value = ''; }); shown = PAGE; show();
     if (changed) scrollTo(0, c ? 0 : homeY);
@@ -70,7 +84,7 @@
   function show() {
     var on = !!(here || query); $('home').hidden = on; $('browse').hidden = !on; bar(); if (!on) return;
     var r = find(query, query ? '' : here), g = $('grid'); g.textContent = ''; r.slice(0, shown).forEach(function (b) { g.appendChild(row(b)); });
-    $('btitle').textContent = query ? '“' + query + '”' : here; $('bcount').textContent = r.length + ' 本';
+    $('btitle').textContent = query ? '“' + query + '”' : here; $('bcount').textContent = r.length + ' 本' + (!query && here === HOT && r[0] && r[0].n ? '，人数每小时更新' : '');
     all('#cats a').forEach(function (a) { var y = !query && a.textContent === here; if (y) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
     $('more').hidden = r.length <= shown; $('more').textContent = '再看 ' + Math.min(PAGE, r.length - shown) + ' 本';
     $('empty').hidden = !!r.length; if (!r.length) { $('empty').firstChild.textContent = '书单里还没有“' + query + '”'; $('empty').lastChild.textContent = '点这本书'; }
@@ -123,7 +137,7 @@
     var v = function (id) { return $(id).value.trim(); }, d = {}, n = picked.length, first = n ? '《' + byKey[picked[0]].t + '》' : v('other').slice(0, 30);
     d._subject = '点书：' + first + (n > 1 ? ' 等 ' + n + ' 本' : ''); d._template = 'table';
     if (n) d['书单里的'] = picked.map(function (k) { var b = byKey[k]; return '《' + b.t + '》' + (b.a ? '（' + b.a + '）' : ''); }).join('、');
-    if (v('other')) d['书单外的'] = v('other'); if (v('why')) d['想听什么'] = v('why'); if (v('name')) d['称呼'] = v('name');
+    if (v('other')) d['书单外的'] = v('other'); if (v('why')) d['想听什么'] = v('why');
     if (v('contact')) { d['联系方式'] = v('contact'); if (/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v('contact'))) d._replyto = v('contact'); }
     d._honey = v('_honey'); return d;
   }
@@ -140,7 +154,7 @@
         clearTimeout(timer); busy(false);
         if (!ok) return fail('没有寄出去，你写的内容还在。可以再试一次，或者复制内容，到视频号私信我。', true);
         $('done-t').textContent = '你点了' + [d['书单里的'], d['书单外的']].filter(Boolean).join('、') + '。讲好以后会发在' + place() + '。';
-        picked = []; save(); sync(); $('form').reset(); $('form').hidden = true; $('done').hidden = false; $('done').querySelector('h3').focus();
+        tally(picked); picked = []; save(); sync(); $('form').reset(); $('form').hidden = true; $('done').hidden = false; $('done').querySelector('h3').focus();
       });
   });
   $('copy').addEventListener('click', function () {

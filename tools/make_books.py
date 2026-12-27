@@ -93,7 +93,7 @@ def main(src):
         if b['t'] in READY and '青少年' not in b['sub']: b['state'] = 'ready'
         o = old.get((b['t'], b['a']))
         if o:
-            for f in ('state', 'video', 'cover'):
+            for f in ('state', 'video', 'cover', 'asked'):
                 if o.get(f): b[f] = o[f]
     out.sort(key=lambda b: (ORDER.index(b['c']), not b.get('state')))   # 备好的排在每类前面
     rows = [json.dumps({k: v for k, v in b.items() if v or k in 'ta'}, ensure_ascii=False) for b in out]

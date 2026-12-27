@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>点书：你点一本，我来讲</title>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self' https://formsubmit.co https://abacus.jasoncameron.dev; base-uri 'none'; form-action 'none'">
 <meta name="description" content="从书单里选想听的书，或者写下书单外的书。">
 <meta property="og:title" content="点书：你点一本，我来讲">
 <meta property="og:description" content="从书单里选想听的书，或者写下书单外的书。">
@@ -24,6 +25,7 @@
     <section class="head">
       <h1>今天想听哪本书？</h1>
       <label class="search big"><span class="vh">搜书名或作者</span><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/></svg><input class="q" type="search" placeholder="搜书名或作者" autocomplete="off" enterkeyhint="search"></label>
+      <button class="outside open" type="button" data-focus="other">书单里没有？写书名点一本</button>
     </section>
     <div class="page" id="sections"></div>
   </div>
@@ -46,17 +48,14 @@
   <form id="form" novalidate>
     <ul id="picked"></ul>
     <p id="nopick">还没有选书。可以在书单里选，也可以直接写在下面。</p>
-    <div class="f"><label for="other">书单外的书</label><input id="other" maxlength="200" autocomplete="off" placeholder="写书名，知道作者也写上"></div>
-    <div class="f"><label for="why">想听什么<i>可以不填</i></label><textarea id="why" rows="3" maxlength="1000" placeholder="比如哪一段没看懂，或者你正遇到什么事"></textarea></div>
-    <div class="two">
-      <div class="f"><label for="name">怎么称呼你<i>可以不填</i></label><input id="name" maxlength="40" autocomplete="nickname"></div>
-      <div class="f"><label for="contact">邮箱或微信号<i>可以不填</i></label><input id="contact" maxlength="100" autocomplete="off" placeholder="讲好以后告诉你"></div>
-    </div>
+    <div class="f"><label for="other">书单外的书</label><input id="other" maxlength="200" autocomplete="off" placeholder="书名，知道作者就写上"></div>
+    <div class="f"><label for="why">想听什么<i>可以不填</i></label><textarea id="why" rows="2" maxlength="1000" placeholder="比如哪一段没看懂，或者你正遇到什么事"></textarea></div>
+    <div class="f"><label for="contact">邮箱或微信号<i>可以不填</i></label><input id="contact" maxlength="100" autocomplete="off" placeholder="讲好以后告诉你"></div>
     <div class="hp" aria-hidden="true"><label>不要填<input id="_honey" tabindex="-1" autocomplete="off"></label></div>
     <p id="msg" class="msg" role="alert" hidden></p>
     <button id="send" class="btn wide" type="submit">提交</button>
     <button id="copy" class="btn plain wide" type="button" hidden>复制我写的内容</button>
-    <p class="note">内容会通过邮件寄给我，不会公开。寄信由第三方服务 FormSubmit 完成。</p>
+    <p class="note">内容会通过邮件寄给我，不会公开。寄信由第三方服务 FormSubmit 完成。网站上只显示每本书有多少人点。</p>
   </form>
   <div id="done" hidden><div class="tick"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.500 4.500 4.500L19 7.500"/></svg></div><h3 tabindex="-1">收到了，谢谢你</h3><p id="done-t"></p><button id="again" class="btn" type="button">继续逛书单</button><button class="tip-open" type="button" hidden>自愿打赏</button></div>
 </dialog>
@@ -65,9 +64,10 @@
   <div class="shtop"><h2 id="tip-h">自愿打赏</h2><button class="x" id="tip-close" type="button" aria-label="关闭"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button></div>
   <div class="tipbody"><p>点书不收钱。愿意的话，可以用微信打赏，金额随意。</p><img id="tip-img" alt="微信赞赏码" width="240" height="240"><p class="note">在电脑上看，用微信扫一扫。在手机上看，长按图片识别；识别不了，就先保存图片，再到微信扫一扫里从相册选。</p></div>
 </dialog>
-<noscript><p style="padding:24px">这个网页需要打开 JavaScript 才能看书单。</p></noscript>
+<noscript><p class="page">这个网页需要打开 JavaScript 才能看书单。</p></noscript>
 <script src="config.js"></script>
 <script src="data/books.js"></script>
+<script src="data/counts.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

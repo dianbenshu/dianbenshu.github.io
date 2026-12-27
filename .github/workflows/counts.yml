@@ -1,0 +1,20 @@
+# 每小时把点单人数汇总到 data/counts.js。没有新点单时不改任何东西。
+name: 更新点单人数
+on:
+  schedule: [{cron: '23 * * * *'}]
+  workflow_dispatch:
+permissions: {contents: write}
+concurrency: counts
+jobs:
+  counts:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - run: python3 tools/counts.py
+      - run: |
+          git diff --quiet -- data/counts.js && exit 0
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -qm '更新点单人数' -- data/counts.js
+          git push -q

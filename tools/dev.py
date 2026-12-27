@@ -5,8 +5,13 @@ os.chdir(pathlib.Path(__file__).resolve().parent.parent)
 class H(http.server.SimpleHTTPRequestHandler):
     def end_headers(self): self.send_header('Cache-Control', 'no-store'); super().end_headers()
     def do_GET(self):
+        if self.path.startswith('/test-count/'): print('加一：', self.path, flush=True); return self.reply(200, 'application/json', '{"value": 1}')
+        if self.path.split('?')[0] == '/data/counts.js' and os.environ.get('FAKE'):   # FAKE=1 时用假的人数看样子
+            sys.path.insert(0, 'tools'); import counts
+            B = [json.loads(l.rstrip(',\n')) for l in open('data/books.js') if l.startswith('{')]
+            return self.reply(200, 'text/javascript', 'window.COUNTS = ' + json.dumps({'total': 9, 'books': {counts.bid(b): n for b, n in zip(B[3::40], range(12, 0, -1))}}))
         if self.path.split('?')[0] != '/config.js': return super().do_GET()
-        self.reply(200, 'text/javascript', open('config.js').read() + "\nSITE.endpoint = '/test-mail';\n")
+        self.reply(200, 'text/javascript', open('config.js').read() + "\nSITE.endpoint = '/test-mail'; SITE.count = '/test-count/';\n")
     def do_POST(self):
         d = json.loads(self.rfile.read(int(self.headers['Content-Length'])))
         print('收到：', json.dumps(d, ensure_ascii=False), flush=True)

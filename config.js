@@ -5,6 +5,8 @@ window.SITE = {
   endpoint: '',
   // 视频号的名字。空着时只写“视频号”。
   channel: '',
+  // 统计每本书有多少人点。改成空的 ''，就停止统计；页面上也不再显示人数。
+  count: 'https://abacus.jasoncameron.dev/hit/foxnz-dianshu/',
   // 打赏用的赞赏码图片，例如 'tip.jpg'（图片放在这个文件夹里）。空着时，网站上不显示打赏。
   tip: 'tip.jpg'
 };

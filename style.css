@@ -50,6 +50,7 @@ a{color:inherit;text-decoration:none}
 .empty{text-align:center;padding:72px 0 88px}.empty p{color:var(--t2);margin-bottom:20px}
 footer{max-width:1000px;margin:0 auto;padding:40px 24px 112px;color:var(--t3);font-size:13px}
 
+.cn{color:var(--bluet)!important;font-size:13px!important}
 .tip-open{color:var(--t2);font-size:14px;min-height:44px}.tip-open:hover{color:var(--bluet)}#done .tip-open{display:block;margin:12px auto 0}
 #tip{width:min(360px,calc(100% - 32px));height:fit-content;max-height:92vh;margin:auto;border-radius:14px}.tipbody{padding:0 24px 28px;text-align:center}.tipbody p{color:var(--t2);font-size:15px;text-align:left}.tipbody img{display:block;width:240px;max-width:100%;height:auto;margin:18px auto}.tipbody .note{color:var(--t3);font-size:13px}
 
@@ -63,6 +64,7 @@ form{padding:4px 24px 32px;display:grid;gap:20px}
 #nopick{color:var(--t2);font-size:15px}
 .f label{display:block;font-size:14px;font-weight:500;margin-bottom:8px}.f i{font-style:normal;font-weight:400;color:var(--t3);margin-left:8px}
 .f input,.f textarea{display:block;width:100%;background:var(--soft);border:1px solid transparent;border-radius:8px;padding:11px 14px;min-height:48px;resize:vertical}.f input:focus,.f textarea:focus{outline:0;border-color:var(--blue);background:#fff}.f ::placeholder{color:var(--t3);opacity:1}
+.outside{color:var(--bluet);font-size:15px;min-height:44px;margin:8px 0 -20px}
 .f+.two,form .two{display:grid;grid-template-columns:1fr;gap:20px}.hp{position:absolute;left:-9999px}
 .msg{background:#fdf0ef;color:#a32820;border-radius:8px;padding:12px 14px;font-size:15px}.note{font-size:13px;color:var(--t3)}
 #done{padding:14vh 32px 48px;text-align:center}.tick{width:56px;height:56px;border-radius:50%;background:var(--blue);display:grid;place-items:center;margin:0 auto 18px}.tick svg{width:30px;height:30px;fill:none;stroke:#fff;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
