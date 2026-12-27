@@ -1,1 +1,1 @@
-window.COUNTS = {"total": -1, "books": {}};
+window.COUNTS = {"books": {}, "total": 0};
