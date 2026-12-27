@@ -32,7 +32,7 @@ h1,h2,h3,p,ul{margin:0;padding:0}ul{list-style:none}button,input,textarea{font:i
 .cover svg{position:absolute;inset:0;width:100%;height:100%}
 .cover b{position:absolute;left:8%;top:7%;right:7%;max-height:56%;overflow:hidden;font-weight:800;font-size:calc(var(--w)*var(--k));line-height:1.16;letter-spacing:.01em;text-align:left}
 .cover.song b{font-family:"Songti SC","Noto Serif CJK SC","Source Han Serif SC","Noto Serif SC",STSong,SimSun,serif;font-weight:900}
-.cover.tall b{writing-mode:vertical-rl;left:auto;right:7%;max-height:none;letter-spacing:.04em;line-height:1}
+.cover.tall b{writing-mode:vertical-rl;left:8%;right:auto;max-height:none;letter-spacing:.04em;line-height:1}
 
 /* 首屏 */
 .hero{position:relative;overflow:hidden;min-height:min(620px,84vh);min-height:min(620px,84svh);display:grid;place-items:center;padding:112px var(--pad) 72px;text-align:center;isolation:isolate}
