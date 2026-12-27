@@ -20,10 +20,12 @@
   // 寄出后给每本书加一。同一台设备同一本只算一次；只记书的编号，不记是谁
   function tally(keys) {
     if (!SITE.count) return; var old = []; try { old = JSON.parse(localStorage.getItem('counted')) || []; } catch (e) {}
-    var ids = keys.map(function (k) { return byKey[k].id; }).filter(function (i) { return old.indexOf(i) < 0; }).slice(0, 25); if (!ids.length) return;
+    var ids = keys.map(function (k) { return byKey[k].id; }).filter(function (i) { return old.indexOf(i) < 0; }); if (!ids.length) return;
     try { localStorage.setItem('counted', JSON.stringify(old.concat(ids))); } catch (e) {}
-    var hit = function (i) { return fetch(SITE.count + i, { keepalive: true, credentials: 'omit' }).catch(function () {}); };
-    Promise.all(ids.map(hit)).then(function () { hit('all'); });
+    // 先记书，再记它们所在的组，最后记总数；超过二十个就放慢，计数服务有次数限制
+    var sent = 0, hit = function (i) { return new Promise(function (r) { setTimeout(function () { fetch(SITE.count + i, { keepalive: true, credentials: 'omit' }).then(r, r); }, Math.max(0, ++sent - 20) * 400); }); };
+    var groups = ids.map(function (i) { return 'grp-' + i.slice(-1); }).filter(function (g, n, l) { return l.indexOf(g) === n; });
+    Promise.all(ids.map(hit)).then(function () { return Promise.all(groups.map(hit)); }).then(function () { hit('all'); });
   }
   function plain(s) { return s.toLowerCase().replace(/[\s·•,，:：《》]/g, ''); }
   function load() { try { return JSON.parse(localStorage.getItem('picked')) || []; } catch (e) { return []; } }
