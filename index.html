@@ -37,7 +37,7 @@
     </div>
   </div>
 </main>
-<footer><p>书单来自我的书架，和平时提到的书。封面是这个网站自己做的，不是原书封面。</p></footer>
+<footer><p>书单来自我的书架，和平时提到的书。书封来自微信读书，版权归各出版方。</p><button class="tip-open" type="button" hidden>自愿打赏</button></footer>
 
 <div class="tray" id="tray" hidden><p id="tray-t" aria-live="polite"></p><button class="btn open" type="button">提交</button></div>
 
@@ -58,7 +58,12 @@
     <button id="copy" class="btn plain wide" type="button" hidden>复制我写的内容</button>
     <p class="note">内容会通过邮件寄给我，不会公开。寄信由第三方服务 FormSubmit 完成。</p>
   </form>
-  <div id="done" hidden><div class="tick"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.500 4.500 4.500L19 7.500"/></svg></div><h3 tabindex="-1">收到了，谢谢你</h3><p id="done-t"></p><button id="again" class="btn" type="button">继续逛书单</button></div>
+  <div id="done" hidden><div class="tick"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.500 4.500 4.500L19 7.500"/></svg></div><h3 tabindex="-1">收到了，谢谢你</h3><p id="done-t"></p><button id="again" class="btn" type="button">继续逛书单</button><button class="tip-open" type="button" hidden>自愿打赏</button></div>
+</dialog>
+
+<dialog id="tip" aria-labelledby="tip-h">
+  <div class="shtop"><h2 id="tip-h">自愿打赏</h2><button class="x" id="tip-close" type="button" aria-label="关闭"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button></div>
+  <div class="tipbody"><p>点书不收钱。愿意的话，可以用微信打赏，金额随意。</p><img id="tip-img" alt="微信赞赏码" width="240" height="240"><p class="note">在电脑上看，用微信扫一扫。在手机上看，长按图片识别；识别不了，就先保存图片，再到微信扫一扫里从相册选。</p></div>
 </dialog>
 <noscript><p style="padding:24px">这个网页需要打开 JavaScript 才能看书单。</p></noscript>
 <script src="config.js"></script>

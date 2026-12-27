@@ -1,6 +1,6 @@
 """把书架清单整理成 data/books.js。只在书单大改时才需要重新运行。
 用法: python3 tools/make_books.py <书架清单.md>
-重新运行会保留 books.js 里已经填好的 state 和 video。"""
+重新运行会保留 books.js 里已经填好的 state、video 和 cover。"""
 import json, re, sys, pathlib
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 OUT = ROOT / 'data/books.js'
@@ -93,7 +93,7 @@ def main(src):
         if b['t'] in READY and '青少年' not in b['sub']: b['state'] = 'ready'
         o = old.get((b['t'], b['a']))
         if o:
-            for f in ('state', 'video'):
+            for f in ('state', 'video', 'cover'):
                 if o.get(f): b[f] = o[f]
     out.sort(key=lambda b: (ORDER.index(b['c']), not b.get('state')))   # 备好的排在每类前面
     rows = [json.dumps({k: v for k, v in b.items() if v or k in 'ta'}, ensure_ascii=False) for b in out]

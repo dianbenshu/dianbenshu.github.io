@@ -20,12 +20,16 @@
   function link(c) { return '#/' + encodeURIComponent(c); }
   function place() { return SITE.channel ? '视频号“' + SITE.channel + '”' : '视频号'; }
 
-  // 没有书封版权，用素色封面：书名加作者，底色只有几种很浅的
+  // 真实书封盖在素色封面上；没有书封或图片打不开时，露出素色封面（书名加作者）
   var PAPER = ['#fdfdfc', '#f8f4ea', '#eff3f1', '#eef2f7', '#f7f0ee'];
   function cover(b) {
     var h = 0, c = el('span', 'cover'), n = Array.from(b.t).length; for (var i = 0; i < b.t.length; i++) h = (h * 31 + b.t.charCodeAt(i)) >>> 0;
     c.style.background = PAPER[h % PAPER.length]; c.setAttribute('aria-hidden', 'true');
-    c.appendChild(el('b', n <= 3 ? 'k' : n === 4 ? 'l' : n <= 8 ? 'm' : '', n > 15 ? b.t.slice(0, 14) + '…' : b.t)); c.appendChild(el('i', '', b.a.split(' ')[0].split('·').pop().slice(0, 6))); return c;
+    c.appendChild(el('b', n <= 3 ? 'k' : n === 4 ? 'l' : n <= 8 ? 'm' : '', n > 15 ? b.t.slice(0, 14) + '…' : b.t)); c.appendChild(el('i', '', b.a.split(' ')[0].split('·').pop().slice(0, 6)));
+    if (b.cover) { var im = el('img'); im.alt = ''; im.loading = 'lazy'; im.decoding = 'async'; im.width = 64; im.height = 92;
+      im.onload = function () { if (im.naturalHeight < im.naturalWidth * 1.2) c.classList.add('sq'); c.classList.add('has'); }; im.onerror = function () { im.remove(); };
+      im.src = 'covers/' + b.cover; c.appendChild(im); }
+    return c;
   }
   function row(b) {
     var li = el('li', 'book'), m = el('div', 'meta'), w = el('button', 'want'), t = el('h3', '', b.t);
@@ -146,4 +150,12 @@
     if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(ok, old); else old();
   });
   route(); sync();
+
+  // 自愿打赏：config.js 里填了收款码图片才显示
+  if (SITE.tip) {
+    $('tip-img').src = SITE.tip;
+    all('.tip-open').forEach(function (n) { n.hidden = false; n.addEventListener('click', function () { if ($('sheet').open) $('sheet').close(); $('tip').showModal(); }); });
+    $('tip-close').addEventListener('click', function () { $('tip').close(); });
+    $('tip').addEventListener('click', function (e) { if (e.target === $('tip')) $('tip').close(); });
+  }
 })();

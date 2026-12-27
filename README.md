@@ -14,6 +14,9 @@ python3 tools/dev.py
 - **去掉一本书：** 删掉那一行。
 - **视频号名字：** 写在 `config.js` 的 `channel`。
 
+- **换封面：** 图片放进 `covers/`，把那本书的 `cover` 改成图片名。没有 `cover` 的书会显示素色封面。新加了很多书时，可以运行 `python3 tools/get_covers.py find`，再运行 `python3 tools/get_covers.py save`，从微信读书的公开搜索里找封面。
+- **打赏：** 把收款码图片放进这个文件夹，再把图片名写在 `config.js` 的 `tip`。空着就不显示。
+
 ## 寄邮件
 用 FormSubmit（formsubmit.co），不用注册。第一次提交后，收信的邮箱会收到一封确认信，点了确认才开始收信；信里还会给一串字母数字。把那串字写进 `config.js` 的 `endpoint`，网页上就看不到邮箱地址。FormSubmit 说提交的内容会保存 30 天。
 

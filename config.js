@@ -4,5 +4,7 @@ window.SITE = {
   // 填 FormSubmit 给的那串字，例如 'https://formsubmit.co/ajax/一串字母数字'，不要直接写邮箱。
   endpoint: '',
   // 视频号的名字。空着时只写“视频号”。
-  channel: ''
+  channel: '',
+  // 打赏用的赞赏码图片，例如 'tip.jpg'（图片放在这个文件夹里）。空着时，网站上不显示打赏。
+  tip: 'tip.jpg'
 };
