@@ -145,9 +145,15 @@
   }
   function fail(t, copy) { $('msg').textContent = t; $('msg').hidden = false; $('copy').hidden = !copy; $('msg').scrollIntoView({ block: 'nearest' }); }
   function busy(y) { $('send').disabled = y; $('send').textContent = y ? '正在寄出' : '提交'; }
+  // 同一台设备：一次最多 MAX 本，一天最多寄 DAILY 次。只能拦住随手多点的人
+  var MAX = 10, DAILY = 5;
+  function today() { var d = new Date(), k = d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate(), s = {}; try { s = JSON.parse(localStorage.getItem('sent')) || {}; } catch (e) {} return s.d === k ? s : { d: k, n: 0 }; }
+  function sentOne() { var s = today(); s.n++; try { localStorage.setItem('sent', JSON.stringify(s)); } catch (e) {} }
   $('form').addEventListener('submit', function (e) {
     e.preventDefault(); if ($('send').disabled) return; $('msg').hidden = $('copy').hidden = true; var d = data();
     if (!d['书单里的'] && !d['书单外的']) { fail('先选一本，或者写下书单外的书名。'); $('other').focus(); return; }
+    if (picked.length > MAX) return fail('一次最多点 ' + MAX + ' 本，请先去掉几本，留下最想听的。');
+    if (today().n >= DAILY) return fail('今天已经点了 ' + DAILY + ' 次，明天再来吧。选好的书会留着。');
     if (!SITE.endpoint) return fail('寄信还没有接通，这次没有寄出。可以先复制内容，到视频号私信我。', true);
     busy(true); var c = window.AbortController ? new AbortController() : null, timer = setTimeout(function () { if (c) c.abort(); }, 20000);
     fetch(SITE.endpoint, { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify(d), signal: c ? c.signal : undefined })
@@ -156,7 +162,7 @@
         clearTimeout(timer); busy(false);
         if (!ok) return fail('没有寄出去，你写的内容还在。可以再试一次，或者复制内容，到视频号私信我。', true);
         $('done-t').textContent = '你点了' + [d['书单里的'], d['书单外的']].filter(Boolean).join('、') + '。讲好以后会发在' + place() + '。';
-        tally(picked); picked = []; save(); sync(); $('form').reset(); $('form').hidden = true; $('done').hidden = false; $('done').querySelector('h3').focus();
+        sentOne(); tally(picked); picked = []; save(); sync(); $('form').reset(); $('form').hidden = true; $('done').hidden = false; $('done').querySelector('h3').focus();
       });
   });
   $('copy').addEventListener('click', function () {
